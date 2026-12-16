@@ -1,405 +1,1252 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <title>Official Typing Exam System - Final</title>
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Typing Master - Falling Words Trainer</title>
     <style>
-        :root { --blue: #0056b3; --green: #28a745; --red: #dc3545; --bg: #f4f7f6; --teal: #17a2b8; }
-        html, body { height: 100%; margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); overflow-x: hidden; }
-        .container { display: flex; flex-direction: column; min-height: 100vh; padding: 20px; box-sizing: border-box; }
-        .box { background: #fff; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 10px; }
-        .hidden { display: none !important; }
-        
-        .auth-card { max-width: 400px; margin: 50px auto; text-align: center; border-top: 5px solid var(--blue); }
-        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
-        .btn-main { background: var(--blue); color: white; padding: 12px; border: none; border-radius: 5px; width: 100%; cursor: pointer; font-weight: bold; }
-        
-        .result-header { color: #004085; text-align: center; font-size: 24px; margin-bottom: 20px; font-weight: bold; border-bottom: 2px solid #eee; padding-bottom: 10px;}
-        .result-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
-        .card { padding: 12px; border: 1px solid #ddd; background: #fff; border-radius: 8px; font-size: 14px; }
-        .card h4 { margin: -12px -12px 10px -12px; padding: 10px; font-size: 15px; border-radius: 8px 8px 0 0; border-bottom: 1px solid #eee; }
-        .c-green h4 { color: #28a745; background: #f8fff9; }
-        .c-orange h4 { color: #d35400; background: #fffaf0; }
-        .c-red h4 { color: #dc3545; background: #fff5f5; }
-        .card p { margin: 10px 0; display: flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding-bottom: 5px;}
-        .status-banner { background: var(--teal); color: white; text-align: center; padding: 15px; border-radius: 8px; font-size: 22px; font-weight: bold; margin: 20px 0; display: flex; justify-content: center; align-items: center; gap: 20px;}
-        .status-tag { background: white; color: var(--green); padding: 5px 25px; border-radius: 5px; }
+        :root {
+            --blue: #0056b3;
+            --green: #28a745;
+            --red: #dc3545;
+            --amber: #e67e22;
+            --teal: #17a2b8;
+            --bg: #eef2f6;
+            --dark: #1e293b;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', 'Nirmala UI', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--dark);
+            overflow-y: auto;
+        }
+        body:fullscreen,
+        body:-webkit-full-screen {
+            background: var(--bg);
+            padding: 0;
+            margin: 0;
+        }
+        .wrap {
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 8px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            padding: 18px 22px;
+            margin-bottom: 12px;
+            width: 100%;
+        }
+        #game-screen.card {
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 16px);
+            padding: 10px 18px 12px 18px;
+            margin-bottom: 0;
+        }
+        .hidden {
+            display: none !important;
+        }
+        h1, h2, h3, p {
+            margin-top: 0;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+        .top-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .title {
+            text-align: center;
+            color: var(--blue);
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .setup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 22px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .option-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #fff;
+            font-family: inherit;
+        }
+        .btn {
+            border: none;
+            border-radius: 6px;
+            padding: 10px 18px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: var(--blue);
+            color: #fff;
+            width: 100%;
+            max-width: 900px;
+            display: block;
+            margin: 0 auto;
+        }
+        .btn-success {
+            background: var(--green);
+            color: #fff;
+        }
+        .btn-secondary {
+            background: #64748b;
+            color: #fff;
+        }
+        .btn-amber {
+            background: var(--amber);
+            color: #fff;
+            padding: 7px 13px;
+            font-size: 13px;
+        }
+        .btn-fs {
+            background: var(--teal);
+            color: #fff;
+            padding: 7px 13px;
+            font-size: 13px;
+        }
+        .btn:hover {
+            opacity: 0.94;
+        }
 
-        #passage-stable { font-size: 24px; line-height: 1.8; height: 280px; overflow-y: auto; text-align: justify; user-select: none; margin-bottom: 20px; }
-        .input-box { border: 2px solid var(--blue); border-radius: 8px; padding: 15px; background: #fff; margin-top: 10px; }
-        textarea { width: 100%; height: 110px; font-size: 20px; border: none; outline: none; resize: none; font-family: inherit; }
+        .hud {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-shrink: 0;
+        }
+        .hud-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 6px 8px;
+            text-align: center;
+        }
+        .hud-label {
+            font-size: 11px;
+            color: #64748b;
+            display: block;
+        }
+        .hud-val {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--dark);
+        }
+        .lives-red {
+            color: var(--red);
+        }
+        .level-blue {
+            color: var(--blue);
+        }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-        .error-highlight { background-color: #ffcccc; color: #cc0000; text-decoration: underline; padding: 1px 4px; border-radius: 3px; }
-        .correct-word { color: #155724; }
-        .expiry-edit { width: 130px !important; padding: 5px !important; margin: 0 !important; font-size: 11px; }
+        .arena {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 56vh;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            overflow: hidden;
+            margin-top: 4px;
+            margin-bottom: 10px;
+        }
+        .falling-word {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            background: #fff;
+            border: 2px solid var(--teal);
+            color: var(--dark);
+            padding: 8px 22px;
+            border-radius: 8px;
+            font-size: 26px;
+            font-weight: bold;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+            user-select: none;
+        }
+        .falling-word.wrong-shake {
+            border-color: var(--red);
+            background: #fff5f5;
+            color: var(--red);
+        }
+        .bottom-line {
+            position: absolute;
+            left: 12%;
+            right: 12%;
+            bottom: 10px;
+            height: 2px;
+            background: var(--red);
+            opacity: 0.5;
+        }
 
-        @media (max-width: 768px) {
-            .result-grid { grid-template-columns: 1fr; }
+        .type-panel {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-top: auto;
+            flex-shrink: 0;
+        }
+        .type-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        #word-input {
+            flex: 1;
+            padding: 10px 14px;
+            font-size: 20px;
+            border: 2px solid var(--blue);
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            background: #fff;
+        }
+        #word-input.input-error {
+            border-color: var(--red);
+            background: #fff5f5;
+        }
+        .feedback {
+            min-height: 20px;
+            margin-top: 6px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .ok { color: var(--green); }
+        .err { color: var(--red); }
+        .info { color: var(--blue); }
+
+        .gameover-box {
+            text-align: center;
+        }
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 18px 0;
+        }
+        .stat-pill {
+            background: #f1f5f9;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .action-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 750px) {
+            .hud { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 650px) {
+            .setup-grid { grid-template-columns: 1fr; }
+            .falling-word { font-size: 21px; padding: 7px 14px; }
+            .wrap { padding: 6px; }
+            .arena { min-height: 48vh; }
         }
     </style>
 </head>
 <body>
+<div id="app-root" class="wrap">
 
-<div class="container">
-    <div id="page-login" class="box auth-card">
-        <h2 style="color: var(--blue);">লগইন করুন</h2>
-        <input type="text" id="login-user" placeholder="Gmail (ইউজারনেম)">
-        <input type="password" id="login-pass" placeholder="পাসওয়ার্ড">
-        <button class="btn-main" onclick="doLogin()">লগইন</button>
-        <p><a href="#" onclick="showPage('page-recover')">পাসওয়ার্ড ভুলে গেছেন?</a></p>
-        <p>অ্যাকাউন্ট নেই? <a href="#" onclick="showPage('page-signup')">রেজিস্ট্রেশন করুন</a></p>
-        <hr><button onclick="showPage('page-admin-auth')" style="background:none; border:none; color:silver; cursor:pointer; font-size:10px;">Admin</button>
-    </div>
-
-    <div id="page-recover" class="box auth-card hidden">
-        <h2 style="color: var(--blue);">পাসওয়ার্ড উদ্ধার</h2>
-        <input type="text" id="recover-email" placeholder="আপনার নিবন্ধিত Gmail দিন">
-        <button class="btn-main" onclick="doRecover()">পাসওয়ার্ড দেখুন</button>
-        <button onclick="showPage('page-login')" style="margin-top:10px; border:none; background:none; color:gray; cursor:pointer;">লগইন পেজে ফিরুন</button>
-    </div>
-
-    <div id="page-signup" class="box auth-card hidden">
-        <h2 style="color: var(--green);">রেজিস্ট্রেশন</h2>
-        <div id="sign-inputs">
-            <input type="text" id="sign-name" placeholder="আপনার নাম">
-            <input type="text" id="sign-user" placeholder="Gmail (English Only)">
-            <input type="password" id="sign-pass" placeholder="পাসওয়ার্ড (নূন্যতম ৬ অক্ষর)">
-            <button class="btn-main" id="send-code-btn" style="background: var(--green);" onclick="doSignup()">ভেরিফিকেশন কোড পাঠান</button>
-        </div>
-        <div id="verify-div" class="hidden">
-            <p style="font-size:12px; color:var(--blue);">আপনার জিমেইলে ৪ ডিজিটের কোড পাঠানো হয়েছে।</p>
-            <input type="text" id="verify-code" placeholder="৪ ডিজিটের কোডটি দিন">
-            <button class="btn-main" style="background: var(--teal);" onclick="verifyAndFinish()">ভেরিফাই ও সাইন আপ</button>
-        </div>
-        <p><a href="#" onclick="showPage('page-login')">লগইন করুন</a></p>
-    </div>
-
-    <div id="page-admin-auth" class="box auth-card hidden">
-        <h2 style="color: var(--blue);">Admin Login</h2>
-        <input type="password" id="admin-entry-pass" placeholder="এডমিন পাসওয়ার্ড দিন">
-        <button class="btn-main" onclick="checkAdminAccess()">প্রবেশ করুন</button>
-        <button onclick="showPage('page-login')" style="margin-top:10px; background:none; border:none; color:gray; cursor:pointer;">ফিরে যান</button>
-    </div>
-
-    <div id="page-exam" class="hidden">
-        <div class="box" style="display: flex; justify-content: space-between; align-items: center;">
-            <div>👤 নাম: <b><span id="display-name"></span></b></div>
-            <div style="color: var(--red); font-size: 20px; font-weight: bold;">সময়: <span id="timer">00:00</span></div>
-        </div>
-        <div id="passage-stable" class="box"><div id="p-text"></div></div>
-        <div class="input-box"><textarea id="t-input" placeholder="টাইপ করুন..." oninput="startCount()" onpaste="return false;"></textarea></div>
-        <div style="text-align: right; margin-top: 15px;"><button class="btn-main" style="width: auto; background: var(--green); padding: 10px 40px;" onclick="finishExam()">Go to Finish</button></div>
-    </div>
-
-    <div id="page-result" class="box hidden">
-        <div class="result-header">🔍 টাইপিং ফলাফল ও বিস্তারিত</div>
-        <div class="result-grid">
-            <div class="card c-green">
-                <h4>তারিখ, ভাষা, সময়</h4>
-                <p><span>🗓️ তারিখ:</span> <span id="r-date"></span></p>
-                <p><span>👤 ভাষা:</span> <span id="r-lang">--</span></p>
-                <p><span>⏱️ মোট সময়:</span> <span id="r-total-time-label"></span></p>
-                <p><span>⏳ ব্যয়িত সময়:</span> <span id="r-time-taken"></span></p>
-            </div>
-            <div class="card c-orange">
-                <h4>দক্ষতা, গতি, গণনা</h4>
-                <p><span>🚀 WPM:</span> <b id="r-wpm"></b></p>
-                <p><span>🎯 Accuracy:</span> <b id="r-acc"></b></p>
-                <p><span>⌨️ সঠিক শব্দ (5 Stroke):</span> <span id="r-words"></span></p>
-                <p style="border:none; color:gray; font-size:11px;">ƒ গণনা: নির্ভুল স্ট্রোক (5 Stroke = 1 Word)</p>
-            </div>
-            <div class="card c-red">
-                <h4>বিশ্লেষণ</h4>
-                <p><span>📊 Character:</span> <span id="r-char"></span></p>
-                <p><span>✅ সঠিক Character:</span> <span id="r-cor"></span></p>
-                <p><span>❌ ভুল শব্দ:</span> <span id="r-wrong"></span></p>
-                <p><span>📉 ভুলের হার:</span> <span id="r-err"></span></p>
+    <!-- শুরু করার আগে ভাষা ও মোড নির্বাচন -->
+    <div id="setup-screen" class="card">
+        <div class="top-bar">
+            <span style="font-weight:bold; color:#475569;">লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না; দাগ পার হলে প্রতি ভুলে ৩ থেকে ১ কমবে</span>
+            <div class="top-actions">
+                <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
             </div>
         </div>
-        <div class="status-banner">🌟 ফলাফল: <div class="status-tag" id="r-status">--</div></div>
-        <div style="margin-top:20px;">
-            <div style="font-weight:bold; margin-bottom:5px;">Writing Part (আপনার অংশ):</div>
-            <div id="user-compare-text" style="padding:15px; border:1px solid #ddd; background:#f9f9f9; line-height:1.8; font-size:18px; border-radius:5px; margin-bottom:15px;"></div>
-            <div style="font-weight:bold; margin-bottom:5px;">Main Passage (মূল অনুচ্ছেদ):</div>
-            <div id="original-text-result" style="padding:15px; border:1px solid #ddd; background:#fff; line-height:1.8; font-size:18px; border-radius:5px; color:#444;"></div>
+        <h1 class="title">⌨️ টাইপিং মাস্টার — ওয়ার্ড ট্রেনার</h1>
+        <p class="subtitle">শুরু করার আগে ভাষা এবং মোড সিলেক্ট করুন। শব্দ নিচের লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না; দাগ পার হলে লিখতে না পারলে বা ভুল লিখলে ৩ থেকে ১ করে কমবে—৩ বার ভুল হলে নতুন করে শুরু করতে হবে। প্রতি ১০টি সঠিক শব্দে ধাপ বাড়বে এবং ওপর থেকে পড়ার গতি কিছুটা বৃদ্ধি পাবে।</p>
+
+        <div class="setup-grid">
+            <div class="option-group">
+                <label for="lang-select">ভাষা (Language)</label>
+                <select id="lang-select" onchange="syncModeOptionsByLang()">
+                    <option value="bn">বাংলা (Bangla)</option>
+                    <option value="en">ইংরেজি (English)</option>
+                </select>
+            </div>
+            <div class="option-group">
+                <label for="mode-select">মোড (Mode)</label>
+                <select id="mode-select">
+                    <option value="easy">ইজি (Easy)</option>
+                    <option value="medium">মিডিয়াম (Medium)</option>
+                    <option value="hardest">সবচেয়ে হার্ড (Hardest)</option>
+                    <option value="jukta">সব যুক্তবর্ণ একসাথে (All Jukta)</option>
+                    <option value="jukta_ক">যুক্তবর্ণ: ক</option>
+                    <option value="jukta_খ">যুক্তবর্ণ: খ</option>
+                    <option value="jukta_গ">যুক্তবর্ণ: গ</option>
+                    <option value="jukta_ঘ">যুক্তবর্ণ: ঘ</option>
+                    <option value="jukta_ঙ">যুক্তবর্ণ: ঙ</option>
+                    <option value="jukta_চ">যুক্তবর্ণ: চ</option>
+                    <option value="jukta_ছ">যুক্তবর্ণ: ছ</option>
+                    <option value="jukta_জ">যুক্তবর্ণ: জ</option>
+                    <option value="jukta_ঝ">যুক্তবর্ণ: ঝ</option>
+                    <option value="jukta_ঞ">যুক্তবর্ণ: ঞ</option>
+                    <option value="jukta_ট">যুক্তবর্ণ: ট</option>
+                    <option value="jukta_ঠ">যুক্তবর্ণ: ঠ</option>
+                    <option value="jukta_ড">যুক্তবর্ণ: ড</option>
+                    <option value="jukta_ঢ">যুক্তবর্ণ: ঢ</option>
+                    <option value="jukta_ণ">যুক্তবর্ণ: ণ</option>
+                    <option value="jukta_ত">যুক্তবর্ণ: ত</option>
+                    <option value="jukta_থ">যুক্তবর্ণ: থ</option>
+                    <option value="jukta_দ">যুক্তবর্ণ: দ</option>
+                    <option value="jukta_ধ">যুক্তবর্ণ: ধ</option>
+                    <option value="jukta_ন">যুক্তবর্ণ: ন</option>
+                    <option value="jukta_প">যুক্তবর্ণ: প</option>
+                    <option value="jukta_ফ">যুক্তবর্ণ: ফ</option>
+                    <option value="jukta_ব">যুক্তবর্ণ: ব</option>
+                    <option value="jukta_ভ">যুক্তবর্ণ: ভ</option>
+                    <option value="jukta_ম">যুক্তবর্ণ: ম</option>
+                    <option value="jukta_য">যুক্তবর্ণ: য</option>
+                    <option value="jukta_র">যুক্তবর্ণ: র</option>
+                    <option value="jukta_ল">যুক্তবর্ণ: ল</option>
+                    <option value="jukta_শ">যুক্তবর্ণ: শ</option>
+                    <option value="jukta_ষ">যুক্তবর্ণ: ষ</option>
+                    <option value="jukta_স">যুক্তবর্ণ: স</option>
+                    <option value="jukta_হ">যুক্তবর্ণ: হ</option>
+                </select>
+            </div>
         </div>
-        <center><button class="btn-main" style="width: 200px; margin-top:20px;" onclick="resetForNewExam()">আবার চেষ্টা করুন</button></center>
+
+        <button type="button" class="btn btn-primary" onclick="startTraining()">শুরু করুন</button>
     </div>
 
-    <div id="page-admin" class="box hidden">
-        <h2 style="color:var(--blue)">Admin Panel</h2>
-        <div class="box">
-            <h4>সেটিংস ও প্যাসেজ:</h4>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                <div>
-                    <label>পরীক্ষার সময়:</label>
-                    <select id="adm-time">
-                        <option value="300">৫ মিনিট</option>
-                        <option value="600">১০ মিনিট</option>
-                    </select>
-                </div>
-                <div>
-                    <label>পাস করার WPM (নূন্যতম):</label>
-                    <input type="number" id="adm-min-wpm" placeholder="উদা: ২০">
-                </div>
+    <!-- মূল অনুশীলন স্ক্রিন -->
+    <div id="game-screen" class="card hidden">
+        <div class="top-bar">
+            <span style="font-weight:bold; color:var(--blue);">⚡ লিখার সাথে সাথে অটো-চেক চালু • লাল দাগ পার হলে ভুল ধরবে</span>
+            <div class="top-actions">
+                <button type="button" id="pause-btn" class="btn btn-amber" onclick="togglePause()">⏸ বিরতি</button>
+                <button type="button" class="btn btn-secondary" style="padding:7px 13px; font-size:13px;" onclick="backToSetup()">মেনু</button>
+                <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
             </div>
-            <label>প্যাসেজ এডিট:</label>
-            <textarea id="adm-text" style="height: 100px; width:100%; border:1px solid #ddd;"></textarea><br>
-            <button class="btn-main" style="width: auto;" onclick="saveAdminSettings()">Save All Settings</button>
         </div>
-        <h4 style="margin-top:20px;">ইউজার ম্যানেজমেন্ট:</h4>
-        <table>
-            <thead><tr><th>নাম</th><th>ইউজার</th><th>পাসওয়ার্ড</th><th>মেয়াদ (পরিবর্তন করুন)</th><th>স্ট্যাটাস</th></tr></thead>
-            <tbody id="adm-table"></tbody>
-        </table>
-        <button class="btn-main" style="background:#666; margin-top:20px; width:auto" onclick="location.reload()">Logout Admin</button>
+
+        <div class="hud">
+            <div class="hud-box">
+                <span class="hud-label">ধাপ (Level)</span>
+                <span id="hud-level" class="hud-val level-blue">1</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-label">ধাপের সঠিক শব্দ (১০ হলে ধাপ আপ)</span>
+                <span id="hud-level-progress" class="hud-val">0 / 10</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-label">ভুল বাকি (৩ থেকে ১ করে কমবে)</span>
+                <span id="hud-tries" class="hud-val lives-red">3</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-label">মোট সঠিক শব্দ / গতি</span>
+                <span id="hud-total-speed" class="hud-val">0 | 1.0x</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-label">WPM / নির্ভুলতা</span>
+                <span id="hud-wpm-acc" class="hud-val">0 | 100%</span>
+            </div>
+        </div>
+
+        <div id="arena" class="arena">
+            <div id="falling-word" class="falling-word">প্রস্তুত</div>
+            <div class="bottom-line"></div>
+        </div>
+
+        <div class="type-panel">
+            <div class="type-area">
+                <input type="text" id="word-input" placeholder="লিখতে থাকুন—লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+                <button type="button" class="btn btn-success" onclick="submitWord(true)">চেক</button>
+            </div>
+
+            <div id="feedback" class="feedback info">শুরু হয়েছে! লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না।</div>
+        </div>
     </div>
+
+    <!-- রিস্টার্ট / নতুন করে শুরু করার স্ক্রিন -->
+    <div id="gameover-screen" class="card gameover-box hidden">
+        <h2 id="gameover-heading" style="color: var(--red);">নতুন করে শুরু করতে হবে</h2>
+        <p id="gameover-reason">৩ বার ভুল পূর্ণ হওয়ায় বর্তমান রাউন্ড শেষ হয়েছে।</p>
+
+        <div class="stats-row">
+            <div class="stat-pill">পৌঁছানো ধাপ: <b id="end-level">1</b></div>
+            <div class="stat-pill">মোট সঠিক শব্দ: <b id="end-correct">0</b></div>
+            <div class="stat-pill">গড় WPM: <b id="end-wpm">0</b></div>
+            <div class="stat-pill">নির্ভুলতা: <b id="end-acc">100%</b></div>
+            <div class="stat-pill">মোড: <b id="end-mode">--</b></div>
+        </div>
+
+        <div class="action-row">
+            <button type="button" class="btn btn-primary" style="width: auto;" onclick="restartSameSetup()">নতুন করে শুরু করুন</button>
+            <button type="button" class="btn btn-secondary" onclick="backToSetup()">ভাষা / মোড পরিবর্তন</button>
+            <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
+        </div>
+    </div>
+
 </div>
 
 <script>
-    (function() { emailjs.init("YOUR_PUBLIC_KEY"); })();
+    const BN_EASY_WORDS = [
+        "মা", "বাবা", "ভাই", "বোন", "জল", "ফল", "ফুল", "বই", "কলম", "খাতা",
+        "ঘর", "বাড়ি", "রাস্তা", "আলো", "হাওয়া", "পাখি", "মাছ", "গাছ", "নদী", "মাটি",
+        "দিন", "রাত", "সকাল", "দুপুর", "বিকেল", "সন্ধ্যা", "হাত", "চোখ", "মুখ", "মন"
+    ];
 
-    let users = JSON.parse(localStorage.getItem('bcc_final_users')) || [];
-    let passage = localStorage.getItem('bcc_final_text') || "প্যাসেজ এখানে যুক্ত করুন।";
-    let examDuration = parseInt(localStorage.getItem('bcc_exam_time')) || 300; 
-    let minWPM = parseInt(localStorage.getItem('bcc_min_wpm')) || 20;
-    
-    let adminPass = "admin123";
-    let timeLeft = examDuration, timerOn = false, timerInt, generatedCode, tempUser;
+    const BN_MEDIUM_WORDS = [
+        "বিজ্ঞান", "প্রকৃতি", "স্বাধীনতা", "অভিধান", "পরিবর্তন", "দৃষ্টিভঙ্গি", "উন্নয়ন", "প্রয়োজন", "ব্যবহার", "সচেতনতা",
+        "অবদান", "প্রস্তুতি", "সফলতা", "পরিচালনা", "সংস্কৃতি", "প্রচলিত", "ব্যবস্থা", "আন্দোলন", "পরিকল্পনা", "অভিজ্ঞতা",
+        "প্রত্যাশা", "সহযোগিতা", "নিয়ন্ত্রণ", "গঠনমূলক", "উদ্দেশ্য", "সমস্যা", "সমাধান", "প্রকাশনা", "অবস্থান", "বিশেষজ্ঞ"
+    ];
 
-    const segmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
-        ? new Intl.Segmenter('bn', { granularity: 'grapheme' })
-        : null;
+    const BN_HARDEST_WORDS = [
+        "সংস্কৃতিকরণ", "আন্তর্জাতিকীকরণ", "প্রতিনিধিত্বশীলতা", "অবকাঠামোগত", "স্বায়ত্তশাসন", "মনোবিজ্ঞানসম্মত",
+        "সর্বজনীনতা", "প্রতিষ্ঠানিকীকরণ", "ব্যবস্থাপনাগত", "পরিবর্তনশীলতা", "অভিব্যক্তিস্বাধীনতা", "প্রযুক্তিগত",
+        "সামাজিকীকরণ", "অর্থনৈতিকতা", "সাংবিধানিকতা", "দক্ষতাভিত্তিক", "প্রণালীগত", "উদ্ভাবনীশক্তি",
+        "শৃঙ্খলাবদ্ধতা", "আত্মনির্ভরশীলতা", "বৈশ্বিকীকরণ", "পরিবেশবান্ধবতা", "সম্ভাবনাময়তা", "গবেষণাধর্মী"
+    ];
 
-    function toUnits(str) {
-        if (!str) return [];
-        if (segmenter) {
-            return Array.from(segmenter.segment(str), item => item.segment);
-        }
-        return Array.from(str);
-    }
+    const BN_JUKTA_BY_LETTER = {
+        "ক": [
+            "ক্ক", "ধাক্কা", "টক্কর", "চক্কর",
+            "ক্ট", "অক্টোবর",
+            "ক্ত", "ভক্ত", "শক্তি", "রক্ত",
+            "ক্ত্র", "বক্ত্র",
+            "ক্ব", "পক্ব", "পরিপক্ব",
+            "ক্ম", "রুক্মিণী",
+            "ক্য", "বাক্য", "বাক্যাংশ", "ঐক্য",
+            "ক্র", "ক্রম", "চক্র", "বিক্রয়",
+            "ক্ল", "ক্লান্ত", "ক্লেশ", "ক্লীব",
+            "ক্ষ", "ক্ষতি", "শিক্ষা", "পরীক্ষা",
+            "ক্ষ্ণ", "তীক্ষ্ণ",
+            "ক্ষ্ম", "লক্ষ্মী", "সূক্ষ্ম",
+            "ক্ষ্য", "লক্ষ্য", "ভক্ষ্য",
+            "ক্স", "বক্স", "রিক্সা"
+        ],
+        "খ": [
+            "খ্য", "মুখ্য", "অখ্যাত", "বিখ্যাত",
+            "খ্র", "খ্রিস্ট", "খ্রিস্টাব্দ"
+        ],
+        "গ": [
+            "গ্ধ", "দগ্ধ", "মুগ্ধ", "সন্ধিগ্ধ",
+            "গ্ন", "অগ্নি", "ভগ্ন", "মগ্ন",
+            "গ্ম", "যুগ্ম",
+            "গ্য", "ভাগ্য", "যোগ্য",
+            "গ্র", "গ্রাম", "গ্রহণ", "সংগ্রাম",
+            "গ্ল", "গ্লানি",
+            "গ্ব", "দিগ্বিজয়"
+        ],
+        "ঘ": [
+            "ঘ্ন", "বিঘ্ন",
+            "ঘ্র", "ঘ্রাণ", "আঘ্রাণ"
+        ],
+        "ঙ": [
+            "ঙ্ক", "অঙ্ক", "শঙ্কা", "লঙ্কা",
+            "ঙ্খ", "শঙ্খ",
+            "ঙ্গ", "অঙ্গ", "সঙ্গ", "রঙ্গ",
+            "ঙ্ঘ", "সংঘ", "লঙ্ঘন",
+            "ঙ্ম", "বাঙ্ময়"
+        ],
+        "চ": [
+            "চ্চ", "উচ্চ", "বাচ্চা", "কচ্ছপ",
+            "চ্ছ", "ইচ্ছা", "উচ্ছ্বাস", "স্বচ্ছ",
+            "চ্য", "প্রাচ্য"
+        ],
+        "ছ": [
+            "চ্ছ", "উচ্ছল", "আচ্ছাদন", "প্রচ্ছদ"
+        ],
+        "জ": [
+            "জ্জ", "সজ্জা", "উজ্জ্বল", "লজ্জা",
+            "জ্ঞ", "জ্ঞান", "বিজ্ঞ", "অজ্ঞাত",
+            "জ্ব", "জ্বালা", "জ্বর", "উজ্জ্বল",
+            "জ্য", "রাজ্য", "জ্যোতি", "সৌজন্য",
+            "জ্র", "বজ্র", "বজ্রপাত"
+        ],
+        "ঝ": [
+            "ঝ্র", "ঝঞ্ঝা"
+        ],
+        "ঞ": [
+            "ঞ্চ", "অঞ্চল", "সঞ্চয়", "পঞ্চম",
+            "ঞ্ছ", "বাঞ্ছা", "লাঞ্ছনা",
+            "ঞ্জ", "অঞ্জলি", "গঞ্জ", "রঞ্জিত",
+            "ঞ্ঝ", "ঝঞ্ঝা"
+        ],
+        "ট": [
+            "ট্ট", "অট্ট", "চট্টগ্রাম", "খট্টা",
+            "ট্য", "নাট্য", "নাট্যশালা",
+            "ট্র", "ট্রেন", "ট্রাক", "ট্রাম"
+        ],
+        "ঠ": [
+            "ঠ্য", "পাঠ্য", "পাঠ্যবই"
+        ],
+        "ড": [
+            "ড্ড", "আড্ডা", "হড্ডি",
+            "ড্র", "ড্রাম", "ড্রাইভার", "ড্রয়ার"
+        ],
+        "ঢ": [
+            "ঢ্য", "ধনাঢ্য"
+        ],
+        "ণ": [
+            "ণ্ট", "ঘণ্টা", "কণ্টক",
+            "ণ্ঠ", "কণ্ঠ", "কণ্ঠস্বর", "লুণ্ঠন",
+            "ণ্ড", "পণ্ডিত", "গণ্ডি", "দণ্ড",
+            "ণ্ণ", "বিষণ্ণ", "অন্নপূর্ণা",
+            "ণ্য", "পুণ্য", "গণ্য", "লাবণ্য"
+        ],
+        "ত": [
+            "ত্ত", "উত্তর", "উত্তম", "তত্ত্ব", "সত্ত্বা",
+            "ত্থ", "উত্থান", "উত্থাপিত",
+            "ত্ন", "রত্ন", "যত্ন",
+            "ত্ব", "ত্বক", "ব্যক্তিত্ব", "মহত্ত্ব",
+            "ত্ম", "আত্মা", "আত্মীয়", "মহাত্মা",
+            "ত্য", "সত্য", "নিত্য", "কৃত্তিম",
+            "ত্র", "ত্রাণ", "পত্র", "স্বাধীনতা"
+        ],
+        "থ": [
+            "থ্য", "মিথ্যা", "পথ্য"
+        ],
+        "দ": [
+            "দ্গ", "উদ্গম",
+            "দ্ঘ", "উদ্ঘাটন",
+            "দ্দ", "উদ্দাম", "উদ্দেশ্য", "তদ্দ্বারা",
+            "দ্ধ", "বুদ্ধ", "শুদ্ধ", "যুদ্ধ", "সিদ্ধান্ত",
+            "দ্ভ", "উদ্ভব", "অদ্ভুত", "উদ্ভাবন",
+            "দ্ম", "পদ্ম", "পদ্মা",
+            "দ্য", "বিদ্যা", "গদ্য", "উদ্যোগ",
+            "দ্র", "দ্রব্য", "দ্রুত", "দরিদ্র",
+            "দ্ব", "দ্বার", "দ্বীপ", "দ্বন্দ্ব"
+        ],
+        "ধ": [
+            "ধ্য", "ধ্যান", "অধ্যায়", "মাধ্যম",
+            "ধ্ব", "ধ্বনি", "ধ্বংস",
+            "ধ্র", "ধ্রুব", "ধ্রুবতারা"
+        ],
+        "ন": [
+            "ন্ত", "অন্ত", "শান্ত", "স্বাধীনতা",
+            "ন্থ", "পন্থা", "গ্রন্থ",
+            "ন্দ", "আনন্দ", "মন্দ", "সুন্দর",
+            "ন্ধ", "বন্ধু", "অন্ধ", "সম্বন্ধ",
+            "ন্ন", "অন্ন", "ভিন্ন", "প্রসন্ন",
+            "ন্ম", "জন্ম", "জন্মদিন",
+            "ন্য", "ন্যায়", "ধন্য", "অন্যান্য",
+            "ন্ত্র", "মন্ত্র", "যন্ত্র", "স্বাধীনতন্ত্র",
+            "ন্ত্ব", "সান্ত্বনা"
+        ],
+        "প": [
+            "প্ত", "সপ্ত", "লিপ্ত", "প্রাপ্ত",
+            "প্ন", "স্বপ্ন",
+            "প্প", "গপ্প",
+            "প্র", "প্রেম", "প্রভাত", "প্রকৃতির",
+            "প্ল", "প্লাবন", "প্লাবিত",
+            "ম্প্র", "সম্প্রদায়", "সম্প্রতি"
+        ],
+        "ফ": [
+            "ফ্র", "ফ্রান্স", "ফ্রেম",
+            "ফ্ল", "ফ্ল্যাট", "ফ্লু",
+            "ফ্য", "ফ্যাশন"
+        ],
+        "ব": [
+            "ব্জ", "অব্জ",
+            "ব্দ", "শব্দ", "আব্দার",
+            "ব্ধ", "লব্ধ", "উপলব্ধি",
+            "ব্ব", "আব্বা", "সব্বাই",
+            "ব্য", "ব্যথা", "ব্যবহার", "ব্যবস্থা",
+            "ব্র", "ব্রত", "ব্রহ্ম", "সুব্রত",
+            "ব্ল", "ব্লক", "ব্লাউজ"
+        ],
+        "ভ": [
+            "ভ্য", "সভ্য", "ভব্য",
+            "ভ্র", "ভ্রমণ", "ভ্রাতা", "ভ্রান্তি",
+            "ম্ভ্র", "সম্ভ্রম", "সম্ভ্রান্ত"
+        ],
+        "ম": [
+            "ম্ন", "নিম্ন", "নিম্নলিখিত",
+            "ম্প", "কম্প", "সম্পদ", "সম্পূর্ণ",
+            "ম্ফ", "গুম্ফা",
+            "ম্ব", "লম্বা", "সম্বন্ধ",
+            "ম্ভ", "সম্ভব", "গম্ভীর", "আরম্ভ",
+            "ম্ম", "সম্মান", "সম্মতি", "সম্মেলন",
+            "ম্র", "ম্রিয়মাণ", "নম্র",
+            "ম্ল", "অম্ল", "ম্লান"
+        ],
+        "য": [
+            "য্য", "ন্যায্য", "গ্রাহ্য", "পূজ্য"
+        ],
+        "র": [
+            "র্ক", "তর্ক", "অর্ক", "বিতর্ক",
+            "র্গ", "বর্গ", "দুর্গ", "স্বর্গ",
+            "র্চ", "অর্চনা", "চর্চা",
+            "র্জ", "অর্জন", "গর্জন",
+            "র্ণ", "বর্ণ", "পূর্ণ", "স্বর্ণ",
+            "র্ত", "বর্তমান", "অর্থ", "কীর্তি",
+            "র্থ", "অর্থ", "স্বার্থ", "যথার্থ",
+            "র্দ", "নির্দয়", "নির্দিষ্ট",
+            "র্ধ", "অর্ধ", "বর্ধিত", "ঊর্ধ্ব",
+            "র্প", "দর্প", "অর্পণ",
+            "র্ভ", "গর্ভ", "নির্ভর",
+            "র্ম", "কর্ম", "ধর্ম", "মর্ম",
+            "র্য", "সূর্য", "কার্য", "ধৈর্য",
+            "র্শ", "দর্শন", "স্পর্শ", "আদর্শ",
+            "র্ষ", "বর্ষা", "হর্ষ", "বর্ষ",
+            "র্স", "নার্স", "পার্স"
+        ],
+        "ল": [
+            "ল্ক", "শুল্ক",
+            "ল্গ", "বল্গা",
+            "ল্ট", "উল্টো",
+            "ল্প", "অল্প", "গল্প", "কল্পনা",
+            "ল্ব", "বিল্ব",
+            "ল্ম", "গুল্ম",
+            "ল্ল", "উল্লাস", "পল্লব", "মল্ল",
+            "ল্য", "কল্যাণ", "মূল্য", "তুল্য"
+        ],
+        "শ": [
+            "শ্চ", "নিশ্চয়", "নিশ্চিন্ত", "আশ্চর্য",
+            "শ্ন", "প্রশ্ন",
+            "শ্ব", "বিশ্ব", "শ্বশুর", "ঈশ্বর",
+            "শ্ম", "শ্মশান",
+            "শ্ল", "শ্লোক", "শ্লেষ",
+            "শ্র", "শ্রম", "শ্রদ্ধা", "শ্রেষ্ঠ",
+            "শ্য", "শ্যাম", "আবশ্যক"
+        ],
+        "ষ": [
+            "ষ্ক", "শুষ্ক", "নিষ্কলুষ",
+            "ষ্ট", "কষ্ট", "স্পষ্ট", "মিষ্টান্ন",
+            "ষ্ঠ", "নিষ্ঠা", "শ্রেষ্ঠ", "ষষ্ঠ",
+            "ষ্ণ", "কৃষ্ণ", "উষ্ণ", "তৃষ্ণা",
+            "ষ্প", "পুষ্প", "নিষ্পাপ",
+            "ষ্ফ", "নিষ্ফল",
+            "ষ্ম", "গ্রীষ্ম",
+            "ষ্য", "ভাষ্য", "শিষ্য", "ভবিষ্যৎ",
+            "ষ্ট্র", "রাষ্ট্র", "রাষ্ট্রীয়"
+        ],
+        "স": [
+            "স্ক", "স্কুল", "সংস্কার", "পুরস্কার",
+            "স্খ", "স্খলন",
+            "স্ট", "স্টেশন", "স্টিল",
+            "স্ত", "স্তব", "অস্ত্র", "প্রস্তাব",
+            "স্থ", "স্থান", "অবস্থা", "স্বাস্থ্য",
+            "স্ন", "স্নান", "স্নেহ",
+            "স্প", "স্পষ্ট", "স্পর্শ", "স্পন্দন",
+            "স্ফ", "স্ফীতি", "স্ফুলিঙ্গ",
+            "স্ম", "স্মৃতি", "স্মরণ", "বিস্ময়",
+            "স্ব", "স্বপ্ন", "স্বাধীন", "স্বাগত",
+            "স্য", "স্যার",
+            "স্র", "স্রোত", "স্রাব",
+            "স্ল", "স্লোগান",
+            "স্ক্র", "স্ক্রু", "স্ক্রিন",
+            "স্ত্র", "স্ত্রী", "অস্ত্র", "শাস্ত্র",
+            "স্ত্ব", "অস্তিত্ব"
+        ],
+        "হ": [
+            "হ্ণ", "অপরাহ্ণ", "পূর্বাহ্ন",
+            "হ্ন", "চিহ্ন", "মধ্যাহ্ন",
+            "হ্ম", "ব্রহ্ম", "ব্রাহ্মণ",
+            "হ্য", "সহ্য", "গ্রাহ্য",
+            "হ্র", "হ্রাস", "হ্রদ",
+            "হ্ল", "আহ্লাদ",
+            "হ্ব", "জিহ্বা", "আহ্বান"
+        ]
+    };
 
-    function escapeHTML(str) {
-        return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
-    }
+    const BN_JUKTA_LETTERS = Object.keys(BN_JUKTA_BY_LETTER);
+    const BN_ALL_JUKTA = Array.from(new Set(Object.values(BN_JUKTA_BY_LETTER).flat()));
 
-    document.getElementById('p-text').innerText = passage;
-    updateTimerDisplay();
+    const EN_EASY_WORDS = [
+        "cat", "dog", "sun", "pen", "book", "tree", "fish", "bird", "home", "milk",
+        "rain", "wind", "star", "moon", "road", "hand", "eye", "day", "time", "work"
+    ];
 
-    function updateTimerDisplay() {
-        let m = Math.floor(timeLeft / 60), s = timeLeft % 60;
-        document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
-    }
+    const EN_MEDIUM_WORDS = [
+        "practice", "keyboard", "monitor", "student", "teacher", "language", "pattern", "accuracy",
+        "progress", "chapter", "window", "system", "balance", "effort", "journey", "memory"
+    ];
 
-    function showPage(id) {
-        document.querySelectorAll('.container > div').forEach(d => d.classList.add('hidden'));
-        document.getElementById(id).classList.remove('hidden');
-    }
+    const EN_HARDEST_WORDS = [
+        "administration", "responsibility", "communication", "characteristic", "environment",
+        "pronunciation", "authentication", "specification", "accomplishment", "transformation"
+    ];
 
-    function doSignup() {
-        const n = document.getElementById('sign-name').value;
-        const u = document.getElementById('sign-user').value.toLowerCase().trim();
-        const p = document.getElementById('sign-pass').value;
-        const btn = document.getElementById('send-code-btn');
-        if (!u.endsWith("@gmail.com")) return alert("শুধুমাত্র Gmail ব্যবহার করুন!");
-        if (n === "" || p.length < 6) return alert("সব ঘর সঠিক তথ্য দিয়ে পূরণ করুন!");
-        generatedCode = Math.floor(1000 + Math.random() * 9000);
-        tempUser = { name: n, user: u, pass: p };
-        btn.innerText = "পাঠানো হচ্ছে..."; btn.disabled = true;
-        emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", { to_email: u, to_name: n, code: generatedCode })
-        .then(() => {
-            alert("আপনার জিমেইলে কোড পাঠানো হয়েছে। " + generatedCode);
-            document.getElementById('sign-inputs').classList.add('hidden');
-            document.getElementById('verify-div').classList.remove('hidden');
-        }, () => {
-            alert("মেইল পাঠানো সম্ভব হয়নি। কোড: " + generatedCode);
-            document.getElementById('sign-inputs').classList.add('hidden');
-            document.getElementById('verify-div').classList.remove('hidden');
+    let selectedLang = "bn";
+    let selectedMode = "easy";
+
+    let level = 1;
+    let levelCorrectCount = 0;
+    let totalCorrectCount = 0;
+    let remainingMistakes = 3;
+    const MAX_MISTAKES = 3;
+    const WORDS_PER_LEVEL = 10;
+
+    let totalTypedAttempts = 0;
+    let totalCorrectAttempts = 0;
+    let activeElapsedMs = 0;
+
+    let juktaLetterIdx = 0;
+    let juktaItemIdx = 0;
+
+    let currentWord = "";
+    let fallY = 0;
+    let animFrameId = null;
+    let lastTimestamp = null;
+    let isRunning = false;
+    let isPaused = false;
+    let isAdvancing = false;
+    let hasCrossedLine = false;
+    let linePenaltyCountedForWord = false;
+    let prevInputLen = 0;
+    let isComposing = false;
+    let lastLaneIndex = -1;
+
+    function syncModeOptionsByLang() {
+        const lang = document.getElementById("lang-select").value;
+        const modeSelect = document.getElementById("mode-select");
+        const currentVal = modeSelect.value;
+
+        Array.from(modeSelect.options).forEach((opt) => {
+            const isJuktaOpt = opt.value === "jukta" || opt.value.startsWith("jukta_");
+            opt.hidden = lang === "en" && isJuktaOpt;
         });
-    }
 
-    function doLogin() {
-        users = JSON.parse(localStorage.getItem('bcc_final_users')) || [];
-        const u = document.getElementById('login-user').value.toLowerCase().trim();
-        const p = document.getElementById('login-pass').value;
-        const found = users.find(x => x.user === u && x.pass === p);
-        if (found) {
-            if (new Date().getTime() > found.expiry) return alert("আপনার অ্যাকাউন্টের মেয়াদ শেষ হয়েছে! এডমিনের সাথে যোগাযোগ করুন।");
-            clearInterval(timerInt);
-            timerOn = false;
-            timeLeft = examDuration;
-            updateTimerDisplay();
-            document.getElementById('display-name').innerText = found.name;
-            document.getElementById('t-input').value = "";
-            showPage('page-exam');
-        } else alert("ভুল তথ্য!");
-    }
-
-    function verifyAndFinish() {
-        const code = document.getElementById('verify-code').value;
-        if (code === generatedCode.toString()) {
-            let exp = new Date(); exp.setDate(exp.getDate() + 30);
-            users.push({ ...tempUser, expiry: exp.getTime() });
-            localStorage.setItem('bcc_final_users', JSON.stringify(users));
-            alert("রেজিস্ট্রেশন সফল!"); location.reload();
-        } else alert("ভুল কোড!");
-    }
-
-    function doRecover() {
-        const email = document.getElementById('recover-email').value.toLowerCase().trim();
-        const found = users.find(x => x.user === email);
-        if (found) alert("আপনার পাসওয়ার্ড: " + found.pass); else alert("ইমেইল পাওয়া যায়নি!");
-    }
-
-    function checkAdminAccess() {
-        if (document.getElementById('admin-entry-pass').value === adminPass) {
-            document.getElementById('adm-text').value = passage;
-            document.getElementById('adm-time').value = examDuration;
-            document.getElementById('adm-min-wpm').value = minWPM;
-            renderAdminTable(); showPage('page-admin');
-        } else alert("ভুল এডমিন পাসওয়ার্ড!");
-    }
-
-    function renderAdminTable() {
-        const tbody = document.getElementById('adm-table');
-        tbody.innerHTML = "";
-        users.forEach((u, index) => {
-            const status = new Date().getTime() > u.expiry ? "<span style='color:red'>Expired</span>" : "<span style='color:green'>Active</span>";
-            const dateStr = new Date(u.expiry).toISOString().split('T')[0];
-            tbody.innerHTML += `<tr><td>${escapeHTML(u.name)}</td><td>${escapeHTML(u.user)}</td><td>${escapeHTML(u.pass)}</td><td><input type="date" value="${dateStr}" class="expiry-edit" onchange="updateExpiry(${index}, this.value)"></td><td>${status}</td></tr>`;
-        });
-    }
-
-    function updateExpiry(index, newVal) {
-        if (newVal) {
-            users[index].expiry = new Date(newVal).getTime();
-            localStorage.setItem('bcc_final_users', JSON.stringify(users));
-            renderAdminTable();
+        if (lang === "en" && (currentVal === "jukta" || currentVal.startsWith("jukta_"))) {
+            modeSelect.value = "easy";
         }
     }
 
-    function startCount() {
-        if (!timerOn) {
-            timerOn = true;
-            timerInt = setInterval(() => {
-                timeLeft--;
-                updateTimerDisplay();
-                if (timeLeft <= 0) {
-                    timeLeft = 0;
-                    updateTimerDisplay();
-                    finishExam();
-                }
-            }, 1000);
+    function resetJuktaSequence() {
+        juktaLetterIdx = 0;
+        juktaItemIdx = 0;
+    }
+
+    function enterFullscreen() {
+        const target = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (target.requestFullscreen) {
+                target.requestFullscreen().catch(() => {});
+            } else if (target.webkitRequestFullscreen) {
+                target.webkitRequestFullscreen();
+            }
         }
     }
 
-    function finishExam() {
-        clearInterval(timerInt);
-        timerOn = false;
+    function toggleFullscreen() {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            enterFullscreen();
+        } else if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        }
+    }
 
-        const inpBox = document.getElementById('t-input');
-        const rawInput = inpBox.value;
-        const normalizedInp = rawInput.normalize('NFC');
-        const normalizedPassage = passage.normalize('NFC');
+    function randItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
 
-        const pWords = normalizedPassage.trim().split(/\s+/).filter(Boolean);
-        const iWords = normalizedInp.trim() === "" ? [] : normalizedInp.trim().split(/\s+/);
+    function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
 
-        let correctUnits = 0;
-        let totalTypedUnits = 0;
-        let correctWordsCount = 0;
-        let wrongWordsCount = 0;
-        let comparisonHTML = "";
+    function positionWordAcrossArena(wordEl) {
+        const arena = document.getElementById("arena");
+        const arenaWidth = arena.clientWidth || 800;
+        const wordWidth = wordEl.offsetWidth || 120;
+        const padding = 16;
+        const usableWidth = Math.max(40, arenaWidth - wordWidth - padding * 2);
 
-        const maxLen = Math.max(pWords.length, iWords.length);
-        for (let idx = 0; idx < maxLen; idx++) {
-            const targetWord = pWords[idx] || "";
-            const userWord = iWords[idx] || "";
-            const targetUnits = toUnits(targetWord);
-            const userUnits = toUnits(userWord);
+        const lanes = [0.05, 0.275, 0.5, 0.725, 0.95];
+        let laneIdx = randInt(0, lanes.length - 1);
+        if (lanes.length > 1 && laneIdx === lastLaneIndex) {
+            laneIdx = (laneIdx + 1) % lanes.length;
+        }
+        lastLaneIndex = laneIdx;
 
-            if (userWord === "") continue;
+        const jitter = (Math.random() - 0.5) * 0.08;
+        const ratio = Math.min(1, Math.max(0, lanes[laneIdx] + jitter));
+        const leftPx = padding + usableWidth * ratio;
+        wordEl.style.left = leftPx + "px";
+    }
 
-            totalTypedUnits += userUnits.length;
+    function getNextSequentialJukta(letter) {
+        const list = BN_JUKTA_BY_LETTER[letter];
+        if (!list || list.length === 0) {
+            return randItem(BN_ALL_JUKTA).normalize("NFC");
+        }
+        const word = list[juktaItemIdx % list.length];
+        juktaItemIdx++;
+        if (juktaItemIdx >= list.length) {
+            juktaItemIdx = 0;
+        }
+        return word.normalize("NFC");
+    }
 
-            if (targetWord !== "" && userWord === targetWord) {
-                correctWordsCount++;
-                correctUnits += targetUnits.length;
-                comparisonHTML += `<span class="correct-word">${escapeHTML(userWord)}</span> `;
-            } else {
-                wrongWordsCount++;
-                let wordMatched = 0;
-                const minU = Math.min(targetUnits.length, userUnits.length);
-                for (let k = 0; k < minU; k++) {
-                    if (userUnits[k] === targetUnits[k]) wordMatched++;
+    function generateBanglaWord(mode) {
+        if (mode && mode.startsWith("jukta_")) {
+            const letter = mode.slice("jukta_".length);
+            return getNextSequentialJukta(letter);
+        }
+
+        if (mode === "jukta") {
+            let guard = 0;
+            while (guard < BN_JUKTA_LETTERS.length * 2) {
+                const letter = BN_JUKTA_LETTERS[juktaLetterIdx % BN_JUKTA_LETTERS.length];
+                const list = BN_JUKTA_BY_LETTER[letter] || [];
+                if (list.length > 0) {
+                    const word = list[juktaItemIdx % list.length];
+                    juktaItemIdx++;
+                    if (juktaItemIdx >= list.length) {
+                        juktaItemIdx = 0;
+                        juktaLetterIdx = (juktaLetterIdx + 1) % BN_JUKTA_LETTERS.length;
+                    }
+                    return word.normalize("NFC");
                 }
-                correctUnits += wordMatched;
-                comparisonHTML += `<span class="error-highlight">${escapeHTML(userWord)}</span> `;
+                juktaItemIdx = 0;
+                juktaLetterIdx = (juktaLetterIdx + 1) % BN_JUKTA_LETTERS.length;
+                guard++;
+            }
+            return randItem(BN_ALL_JUKTA).normalize("NFC");
+        }
+
+        if (mode === "easy") {
+            return randItem(BN_EASY_WORDS).normalize("NFC");
+        }
+
+        if (mode === "medium") {
+            return randItem(BN_MEDIUM_WORDS).normalize("NFC");
+        }
+
+        return randItem(BN_HARDEST_WORDS).normalize("NFC");
+    }
+
+    function generateEnglishWord(mode) {
+        if (mode === "easy") {
+            return randItem(EN_EASY_WORDS);
+        }
+        if (mode === "medium") {
+            return randItem(EN_MEDIUM_WORDS);
+        }
+        return randItem(EN_HARDEST_WORDS);
+    }
+
+    function generateNextWord() {
+        return selectedLang === "bn"
+            ? generateBanglaWord(selectedMode)
+            : generateEnglishWord(selectedMode);
+    }
+
+    function getBaseSpeed() {
+        if (selectedMode === "easy") return 36;
+        if (selectedMode === "medium") return 56;
+        if (selectedMode === "jukta" || (selectedMode && selectedMode.startsWith("jukta_"))) return 46;
+        return 78;
+    }
+
+    function getCurrentSpeed() {
+        const base = getBaseSpeed();
+        const levelBoost = (level - 1) * 16;
+        return base + levelBoost;
+    }
+
+    function calculateWPM() {
+        const minutes = activeElapsedMs / 60000;
+        if (minutes <= 0.01) return 0;
+        return Math.round(totalCorrectCount / minutes);
+    }
+
+    function calculateAccuracy() {
+        if (totalTypedAttempts === 0) return 100;
+        return Math.max(0, Math.min(100, Math.round((totalCorrectAttempts / totalTypedAttempts) * 100)));
+    }
+
+    function updateHUD() {
+        document.getElementById("hud-level").innerText = String(level);
+        document.getElementById("hud-level-progress").innerText = `${levelCorrectCount} / ${WORDS_PER_LEVEL}`;
+        document.getElementById("hud-tries").innerText = String(remainingMistakes);
+        const speedMult = (getCurrentSpeed() / getBaseSpeed()).toFixed(1);
+        document.getElementById("hud-total-speed").innerText = `${totalCorrectCount} | ${speedMult}x`;
+        document.getElementById("hud-wpm-acc").innerText = `${calculateWPM()} | ${calculateAccuracy()}%`;
+    }
+
+    function clearWordInputCompletely(inputEl) {
+        isComposing = false;
+        prevInputLen = 0;
+        inputEl.value = "";
+        inputEl.classList.remove("input-error");
+        inputEl.focus();
+    }
+
+    function spawnWord() {
+        currentWord = generateNextWord();
+        hasCrossedLine = false;
+        linePenaltyCountedForWord = false;
+        prevInputLen = 0;
+        fallY = 6;
+        isAdvancing = false;
+
+        const wordEl = document.getElementById("falling-word");
+        wordEl.classList.remove("wrong-shake");
+        wordEl.innerText = currentWord;
+        wordEl.style.top = fallY + "px";
+        positionWordAcrossArena(wordEl);
+
+        const inputEl = document.getElementById("word-input");
+        clearWordInputCompletely(inputEl);
+        updateHUD();
+    }
+
+    function getModeLabel(mode) {
+        if (mode === "easy") return "ইজি (Easy)";
+        if (mode === "medium") return "মিডিয়াম (Medium)";
+        if (mode === "hardest") return "সবচেয়ে হার্ড (Hardest)";
+        if (mode === "jukta") return "সব যুক্তবর্ণ একসাথে (All Jukta)";
+        if (mode && mode.startsWith("jukta_")) {
+            return `যুক্তবর্ণ: ${mode.slice("jukta_".length)}`;
+        }
+        return "ইজি (Easy)";
+    }
+
+    function triggerRestart(reasonText) {
+        isRunning = false;
+        isPaused = false;
+        isAdvancing = false;
+        hasCrossedLine = false;
+        linePenaltyCountedForWord = false;
+        prevInputLen = 0;
+        isComposing = false;
+        lastTimestamp = null;
+        if (animFrameId) {
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+        }
+        document.getElementById("gameover-reason").innerText = reasonText;
+        document.getElementById("end-level").innerText = String(level);
+        document.getElementById("end-correct").innerText = String(totalCorrectCount);
+        document.getElementById("end-wpm").innerText = String(calculateWPM());
+        document.getElementById("end-acc").innerText = `${calculateAccuracy()}%`;
+        document.getElementById("end-mode").innerText = `${selectedLang === "bn" ? "বাংলা" : "ইংরেজি"} — ${getModeLabel(selectedMode)}`;
+
+        document.getElementById("game-screen").classList.add("hidden");
+        document.getElementById("gameover-screen").classList.remove("hidden");
+    }
+
+    function deductMistake(message) {
+        if (isAdvancing || !isRunning || isPaused || !hasCrossedLine) return;
+
+        remainingMistakes -= 1;
+        if (remainingMistakes < 0) remainingMistakes = 0;
+        updateHUD();
+
+        const wordEl = document.getElementById("falling-word");
+        const inputEl = document.getElementById("word-input");
+        const fb = document.getElementById("feedback");
+
+        wordEl.classList.add("wrong-shake");
+        inputEl.classList.add("input-error");
+        setTimeout(() => wordEl.classList.remove("wrong-shake"), 300);
+
+        if (remainingMistakes <= 0) {
+            triggerRestart(`${message} ৩ বার ভুল পূর্ণ হওয়ায় নতুন করে শুরু করতে হবে।`);
+            return;
+        }
+
+        fb.className = "feedback err";
+        fb.innerText = `${message} ভুল বাকি: ${remainingMistakes} বার।`;
+    }
+
+    function stepFall(timestamp) {
+        if (!isRunning) return;
+        if (isPaused) {
+            lastTimestamp = null;
+            animFrameId = requestAnimationFrame(stepFall);
+            return;
+        }
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const rawDt = (timestamp - lastTimestamp) / 1000;
+        const dt = Math.min(Math.max(rawDt, 0), 0.05);
+        activeElapsedMs += dt * 1000;
+        lastTimestamp = timestamp;
+
+        const arena = document.getElementById("arena");
+        const wordEl = document.getElementById("falling-word");
+        const arenaHeight = arena.clientHeight;
+        const wordHeight = wordEl.offsetHeight || 50;
+        const lineTop = arenaHeight - 10;
+
+        fallY += getCurrentSpeed() * dt;
+        wordEl.style.top = fallY + "px";
+
+        if (!isAdvancing && fallY + wordHeight >= lineTop) {
+            hasCrossedLine = true;
+            if (!linePenaltyCountedForWord) {
+                linePenaltyCountedForWord = true;
+                deductMistake(`"${currentWord}" শব্দটি নিচের লাল দাগ পার হয়ে গেছে!`);
+                if (!isRunning) return;
             }
         }
 
-        const timeSpentSeconds = Math.max(1, examDuration - timeLeft);
-        const activeMins = timeSpentSeconds / 60;
-
-        // নির্ভুল Net WPM (5 stroke = 1 word, শুধুমাত্র সঠিক ক্যারেক্টারের ভিত্তিতে)
-        const netWordsByStroke = correctUnits / 5;
-        const wpm = (netWordsByStroke / activeMins).toFixed(2);
-
-        const accuracy = totalTypedUnits > 0
-            ? Math.min(100, (correctUnits / totalTypedUnits) * 100)
-            : 0;
-        const errorRate = totalTypedUnits > 0
-            ? Math.max(0, 100 - accuracy).toFixed(2)
-            : "0.00";
-
-        const isBangla = /[\u0980-\u09FF]/.test(passage);
-        document.getElementById('r-lang').innerText = isBangla ? "Bangla" : "English";
-
-        const statusTag = document.getElementById('r-status');
-        const hasTypedAnything = totalTypedUnits > 0;
-        if (hasTypedAnything && parseFloat(wpm) >= minWPM && parseFloat(errorRate) <= 5.00) {
-            statusTag.innerText = "PASS";
-            statusTag.style.color = "var(--green)";
-        } else {
-            statusTag.innerText = "FAIL";
-            statusTag.style.color = "var(--red)";
+        if (!isAdvancing && fallY >= arenaHeight) {
+            fallY = 6;
+            hasCrossedLine = false;
+            linePenaltyCountedForWord = false;
+            wordEl.style.top = fallY + "px";
+            positionWordAcrossArena(wordEl);
         }
 
-        document.getElementById('r-total-time-label').innerText = (examDuration / 60) + " মিনিট";
-        document.getElementById('r-date').innerText = new Date().toLocaleDateString();
-        document.getElementById('r-time-taken').innerText = `${Math.floor(timeSpentSeconds / 60)}:${(timeSpentSeconds % 60).toString().padStart(2, '0')}`;
-        document.getElementById('r-wpm').innerText = wpm;
-        document.getElementById('r-acc').innerText = accuracy.toFixed(2) + "%";
-        document.getElementById('r-words').innerText = (correctUnits / 5).toFixed(1) + ` (${correctWordsCount} শব্দ)`;
-        document.getElementById('r-char').innerText = totalTypedUnits;
-        document.getElementById('r-cor').innerText = correctUnits;
-        document.getElementById('r-wrong').innerText = wrongWordsCount;
-        document.getElementById('r-err').innerText = errorRate + "%";
-        document.getElementById('user-compare-text').innerHTML = comparisonHTML || "<span style='color:gray;'>কোনো লেখা টাইপ করা হয়নি।</span>";
-        document.getElementById('original-text-result').innerText = passage;
-        showPage('page-result');
+        updateHUD();
+        animFrameId = requestAnimationFrame(stepFall);
     }
 
-    function resetForNewExam() {
-        document.getElementById('t-input').value = "";
-        location.reload();
+    function handleCorrectWord() {
+        if (isAdvancing) return;
+        isAdvancing = true;
+
+        totalTypedAttempts++;
+        totalCorrectAttempts++;
+        totalCorrectCount++;
+        levelCorrectCount++;
+        const fb = document.getElementById("feedback");
+        fb.className = "feedback ok";
+
+        if (levelCorrectCount >= WORDS_PER_LEVEL) {
+            level++;
+            levelCorrectCount = 0;
+            const speedMult = (getCurrentSpeed() / getBaseSpeed()).toFixed(1);
+            fb.innerText = `অভিনন্দন! ১০টি সঠিক শব্দ পূর্ণ হয়েছে—আপনি এখন ধাপ ${level}-এ! ওপর থেকে পড়ার গতি বেড়ে ${speedMult}x হয়েছে।`;
+        } else {
+            fb.innerText = `ঠিক আছে! (${levelCorrectCount}/${WORDS_PER_LEVEL})`;
+        }
+        spawnWord();
     }
 
-    function saveAdminSettings() {
-        localStorage.setItem('bcc_exam_time', document.getElementById('adm-time').value);
-        localStorage.setItem('bcc_min_wpm', document.getElementById('adm-min-wpm').value || "20");
-        localStorage.setItem('bcc_final_text', document.getElementById('adm-text').value);
-        alert("সেটিংস সফলভাবে সেভ হয়েছে!");
-        location.reload();
+    function submitWord(isManualCheck = false) {
+        if (!isRunning || isPaused || isAdvancing) return;
+        const inputEl = document.getElementById("word-input");
+        const typed = inputEl.value.normalize("NFC");
+        if (typed === currentWord || typed.trim() === currentWord) {
+            handleCorrectWord();
+        } else if (isManualCheck) {
+            totalTypedAttempts++;
+            updateHUD();
+            if (hasCrossedLine) {
+                deductMistake(`লিখা সঠিক নয়!`);
+            } else {
+                const fb = document.getElementById("feedback");
+                fb.className = "feedback info";
+                fb.innerText = "লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না—আবার চেষ্টা করুন।";
+            }
+        }
     }
+
+    function togglePause() {
+        if (!isRunning) return;
+        isPaused = !isPaused;
+        const pauseBtn = document.getElementById("pause-btn");
+        const inputEl = document.getElementById("word-input");
+        const fb = document.getElementById("feedback");
+
+        if (isPaused) {
+            lastTimestamp = null;
+            pauseBtn.innerText = "▶ চালু করুন";
+            inputEl.disabled = true;
+            fb.className = "feedback info";
+            fb.innerText = "অনুশীলন সাময়িকভাবে বিরতিতে আছে।";
+        } else {
+            lastTimestamp = null;
+            pauseBtn.innerText = "⏸ বিরতি";
+            inputEl.disabled = false;
+            inputEl.focus();
+            fb.className = "feedback info";
+            fb.innerText = "অনুশীলন আবার শুরু হয়েছে!";
+        }
+    }
+
+    const wordInputEl = document.getElementById("word-input");
+
+    wordInputEl.addEventListener("compositionstart", function () {
+        isComposing = true;
+    });
+
+    wordInputEl.addEventListener("compositionend", function () {
+        isComposing = false;
+        this.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    wordInputEl.addEventListener("input", function () {
+        if (!isRunning || isPaused || isAdvancing) return;
+        const currentVal = this.value.normalize("NFC");
+        const newLen = currentVal.length;
+
+        if (!currentVal) {
+            prevInputLen = 0;
+            this.classList.remove("input-error");
+            return;
+        }
+
+        if (currentVal === currentWord || currentVal.trim() === currentWord) {
+            prevInputLen = newLen;
+            handleCorrectWord();
+            return;
+        }
+
+        if (isComposing) {
+            prevInputLen = newLen;
+            return;
+        }
+
+        if (!hasCrossedLine) {
+            prevInputLen = newLen;
+            this.classList.remove("input-error");
+            return;
+        }
+
+        const isAddingChars = newLen > prevInputLen;
+        prevInputLen = newLen;
+
+        if (!isAddingChars) {
+            this.classList.remove("input-error");
+            return;
+        }
+
+        const targetNorm = currentWord.normalize("NFC");
+        const trimmedVal = currentVal.trim();
+        const isPrefixMatch = targetNorm.startsWith(trimmedVal);
+
+        if (isPrefixMatch || trimmedVal.length === 0) {
+            this.classList.remove("input-error");
+        } else {
+            totalTypedAttempts++;
+            updateHUD();
+            this.classList.add("input-error");
+        }
+    });
+
+    wordInputEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            submitWord(true);
+        }
+    });
+
+    window.addEventListener("resize", function () {
+        if (isRunning && !document.getElementById("game-screen").classList.contains("hidden")) {
+            const wordEl = document.getElementById("falling-word");
+            positionWordAcrossArena(wordEl);
+        }
+    });
+
+    function startTraining() {
+        selectedLang = document.getElementById("lang-select").value;
+        selectedMode = document.getElementById("mode-select").value;
+
+        level = 1;
+        levelCorrectCount = 0;
+        totalCorrectCount = 0;
+        totalTypedAttempts = 0;
+        totalCorrectAttempts = 0;
+        activeElapsedMs = 0;
+        remainingMistakes = MAX_MISTAKES;
+        resetJuktaSequence();
+        hasCrossedLine = false;
+        linePenaltyCountedForWord = false;
+        prevInputLen = 0;
+        isComposing = false;
+        isPaused = false;
+        lastLaneIndex = -1;
+        lastTimestamp = null;
+        isAdvancing = false;
+
+        document.getElementById("pause-btn").innerText = "⏸ বিরতি";
+        document.getElementById("word-input").disabled = false;
+
+        enterFullscreen();
+
+        document.getElementById("setup-screen").classList.add("hidden");
+        document.getElementById("gameover-screen").classList.add("hidden");
+        document.getElementById("game-screen").classList.remove("hidden");
+
+        document.getElementById("feedback").className = "feedback info";
+        document.getElementById("feedback").innerText = "শুরু হয়েছে! লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না।";
+
+        spawnWord();
+        isRunning = true;
+        animFrameId = requestAnimationFrame(stepFall);
+    }
+
+    function restartSameSetup() {
+        startTraining();
+    }
+
+    function backToSetup() {
+        isRunning = false;
+        isPaused = false;
+        isAdvancing = false;
+        hasCrossedLine = false;
+        linePenaltyCountedForWord = false;
+        prevInputLen = 0;
+        isComposing = false;
+        lastTimestamp = null;
+        if (animFrameId) {
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+        }
+        document.getElementById("pause-btn").innerText = "⏸ বিরতি";
+        document.getElementById("word-input").disabled = false;
+        document.getElementById("gameover-screen").classList.add("hidden");
+        document.getElementById("game-screen").classList.add("hidden");
+        document.getElementById("setup-screen").classList.remove("hidden");
+        syncModeOptionsByLang();
+    }
+
+    syncModeOptionsByLang();
 </script>
 </body>
 </html>
